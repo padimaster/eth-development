@@ -1,6 +1,16 @@
 const { ethers } = require("ethers");
 
-const alchemyUrl = '<https://eth-mainnet.g.alchemy.com/v2/YOUR_ALCHEMY_PROJECT_ID>';
+// Cargar dotenv
+require('dotenv').config();
+
+// Acceder a las variables de entorno
+const alchemyUrl = process.env.ALCHEMY_URL;
+const apiKey = process.env.API_KEY;
+const port = process.env.PORT;
+
+console.log(`Alchemy URL: ${alchemyUrl}`);
+console.log(`API Key: ${apiKey}`);
+
 
 // Crear un proveedor usando la URL de Alchemy
 const provider = new ethers.JsonRpcProvider(alchemyUrl);
