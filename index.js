@@ -1,28 +1,34 @@
-const { ethers } = require("ethers");
-
-// Cargar dotenv
+const { ethers } = require('ethers');
 require('dotenv').config();
 
-// Acceder a las variables de entorno
-const alchemyUrl = process.env.ALCHEMY_URL;
-const apiKey = process.env.API_KEY;
-const port = process.env.PORT;
+// URL del proveedor de Sepolia desde el archivo .env
+const sepoliaUrl = process.env.SEPOLIA_URL;
 
-console.log(`Alchemy URL: ${alchemyUrl}`);
-console.log(`API Key: ${apiKey}`);
+// Crear un proveedor usando la URL de Sepolia
+const provider = new ethers.JsonRpcProvider(sepoliaUrl);
 
+// Cargar la billetera desde una clave privada
+const privateKey = process.env.PRIVATE_KEY;
+const wallet = new ethers.Wallet(privateKey, provider);
 
-// Crear un proveedor usando la URL de Alchemy
-const provider = new ethers.JsonRpcProvider(alchemyUrl);
+async function sendTransaction() {
+  const tx = {
+    to: '0x4BD84bAc39cFd77C14D08d51b65f584664Ac1FF5', // Dirección de destino que debes especificar
+    value: ethers.parseEther('0.00001'), // Cantidad a enviar en ETH
+    gasLimit: 21000,
+    // gasPrice: opcional, puedes dejar que el proveedor determine el precio adecuado
+  };
 
-// Obtener el número de bloque actual
-async function getBlockNumber() {
   try {
-    const blockNumber = await provider.getBlockNumber();
-    console.log("Número de bloque actual:", blockNumber);
+    const txResponse = await wallet.sendTransaction(tx);
+    console.log('Transacción enviada:', txResponse.hash);
+
+    // Esperar a que la transacción sea validada
+    const receipt = await txResponse.wait();
+    console.log('Transacción validada:', receipt);
   } catch (e) {
-    console.error("Error al obtener el número de bloque", e);
+    console.error('Error al enviar la transacción', e);
   }
 }
 
-getBlockNumber();
+sendTransaction();
